@@ -1,0 +1,376 @@
+### ===============================
+### VARIABLES
+### ===============================
+@baseUrl = http://localhost:3000
+@authToken = 
+@userId = 
+@restaurantId = 
+@orderId = 
+@invoiceId = ### ===============================
+### VARIABLES
+### ===============================
+@baseUrl = http://localhost:3000
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwQzgxQjRCNi0wRkM5LUYwMTEtQjNDMy1CMDVBREFCNDUwMjIiLCJlbWFpbCI6ImJpbGhhbUBleGFtcGxlLmNvbSIsInJvbGUiOiJjdXN0b21lciIsImlhdCI6MTc2NDAyNDI2NCwiZXhwIjoxNzY0MDI1MTY0fQ.JuAJIE-bkQrgo5EXvFm45pquEBUBRSdhs_B_k8wMUIc
+@adminToken = 
+@managerToken = 
+@userId = 
+@restaurantId = 
+@orderId = 
+@invoiceId = 
+@driverId = 
+@roomId = 
+
+### ===============================
+### 1. AUTHENTICATION TESTS
+### ===============================
+
+### 1.1 Register New Customer
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Bilham Miriam",
+  "email": "bilham@example.com",
+  "password": "Bilham@1",
+  "phone": "+254712345758",
+  "role": "customer"
+}
+
+### 1.2 Register Second User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Jane Smith",
+  "email": "jane@example.com",
+  "password": "Password123!",
+  "phone": "+254723986789",
+  "role": "customer"
+}
+
+### 1.3 Login User (COPY THE TOKEN FROM RESPONSE!)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "bilham@example.com",
+  "password": "Bilham@1"
+}
+
+### 1.4 Paste Customer Token Here (After Login)
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwQzgxQjRCNi0wRkM5LUYwMTEtQjNDMy1CMDVBREFCNDUwMjIiLCJlbWFpbCI6ImJpbGhhbUBleGFtcGxlLmNvbSIsInJvbGUiOiJjdXN0b21lciIsImlhdCI6MTc2Mzk3MzUzNywiZXhwIjoxNzYzOTc0NDM3fQ.yWH7SVr8WC8iOFq3asc2FyNnKVv_9mbDjZQdImLcrTg
+
+### 1.5 Get User Profile (Protected)
+GET {{baseUrl}}/auth/profile
+Authorization: Bearer {{authToken}}
+
+### 1.6 Change Password
+PATCH {{baseUrl}}/auth/change-password
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "oldPassword": "Bilham@1",
+  "newPassword": "Bilham@2"
+}
+
+### 1.7 Login with New Password
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "bilham@example.com",
+  "password": "Bilham@2"
+}
+
+### ===============================
+### ERROR TESTS (Should Fail)
+### ===============================
+
+### 1.8 Access Profile Without Token (Should Fail - 401)
+GET {{baseUrl}}/auth/profile
+
+### 1.9 Register Duplicate Email (Should Fail - 409)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "bilham miriam",
+  "email": "bilham@example.com",
+  "password": "Miriam@1",
+  "phone": "+254798768432",
+  "role": "customer"
+}
+
+### 1.10 Login with Wrong Password (Should Fail - 401)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "bilham@example.com",
+  "password": "WrongPassword!"
+}
+
+### 1.11 Weak Password (Should Fail - 400)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "bilham miriam",
+  "email": "bilham@example.com",
+  "password": "weak",
+  "phone": "+254700000000"
+}
+
+### ===============================
+### 2. ROLE-BASED AUTHORIZATION TESTS
+### ===============================
+
+### 2.1 Register Admin User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "miles isaac",
+  "email": "miles@example.com",
+  "password": "Admin@123",
+  "phone": "+254700000001",
+  "role": "admin"
+}
+
+### 2.2 Login as Admin (COPY TOKEN!)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "miles@example.com",
+  "password": "Admin@123"
+}
+
+### 2.3 Paste Admin Token Here
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJCQ0ZBQTE5Ni0yQ0M5LUYwMTEtQjNDNC1CMDVBREFCNDUwMjIiLCJlbWFpbCI6Im1pbGVzQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzY0MDI3OTk5LCJleHAiOjE3NjQwMjg4OTl9.0Sj13xqbExg-yfI6dVjyAXT8tSUnEdpI98g5_fc7U10
+### 2.4 Register Manager User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "asha gale",
+  "email": "asha@example.com",
+  "password": "Manager@123",
+  "phone": "+254700000002",
+  "role": "manager"
+}
+
+### 2.5 Login as Manager (COPY TOKEN!)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "asha@example.com",
+  "password": "Manager@123"
+}
+
+### 2.6 Paste Manager Token Here
+@managerToken =eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwNEQ1MEExQS0yRUM5LUYwMTEtQjNDNC1CMDVBREFCNDUwMjIiLCJlbWFpbCI6ImFzaGFAZXhhbXBsZS5jb20iLCJyb2xlIjoibWFuYWdlciIsImlhdCI6MTc2NDAyNDA0OCwiZXhwIjoxNzY0MDI0OTQ4fQ.LXMCVhUf7ncDv_M3wDvT3keCn7ABBWovnzbBSGgHHSk
+### ===============================
+### ROLE TESTS - User Endpoints
+### ===============================
+
+### 2.7 Get All Users (PUBLIC - Should Work for Everyone)
+GET {{baseUrl}}/users
+
+### 2.8 Create User as Admin (Should Work ✅)
+POST {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "New User",
+  "email": "newuser@example.com",
+  "password": "Password@123",
+  "phone": "+254700000003",
+  "role": "customer"
+}
+
+### 2.9 Create User as Customer (Should Fail ❌ - 403)
+POST {{baseUrl}}/users
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Another User",
+  "email": "another@example.com",
+  "password": "Password@123",
+  "phone": "+254700000004",
+  "role": "customer"
+}
+
+### 2.10 Update User as Manager (Should Work ✅)
+PATCH {{baseUrl}}/users/B8ED0C35-2EC9-F011-B3C4-B05ADAB45022
+Authorization: Bearer {{managerToken}}
+Content-Type: application/json
+
+{
+  "name": "max"
+}
+
+### 2.11 Update User as Customer (Should Fail ❌ - 403)
+PATCH {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Trying to Update"
+}
+
+
+
+### Test admin token access to users list
+GET {{baseUrl}}/users/B8ED0C35-2EC9-F011-B3C4-B05ADAB45022
+Authorization: Bearer {{adminToken}}
+
+### 2.12 Delete User as Admin (Should Work ✅)
+DELETE {{baseUrl}}/users/B8ED0C35-2EC9-F011-B3C4-B05ADAB45022
+Authorization: Bearer {{adminToken}}
+
+### 2.13 Delete User as Customer (Should Fail ❌ - 403)
+DELETE {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{authToken}}
+
+### ===============================
+### 3. LOCATION TESTS
+### ===============================
+
+### 3.1 Create County
+POST {{baseUrl}}/counties
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "MOMBASA",
+  "code": "MBS"
+}
+
+
+### 3.2 Get All Counties
+GET {{baseUrl}}/counties
+
+
+### 3.2 Create Cities in Different Counties ONLY ADMIN
+POST {{baseUrl}}/cities
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "diani",
+  "countyId": "60798CDF-8CC9-F011-B3C7-A4C4940DC21B"
+}
+
+### Customer CANNOT create city ❌ (403)
+POST {{baseUrl}}/cities
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Kilifi",
+  "countyId": "F86E2842-36C9-F011-B3C4-B05ADAB45022"
+}
+
+### Everyone can view cities ✅
+GET {{baseUrl}}/cities
+
+### Filter cities by county ✅
+GET {{baseUrl}}/cities?countyId=27B7A784-8EC9-F011-B3C7-A4C4940DC21B
+
+### 3.4 Get All Cities
+GET {{baseUrl}}/cities
+
+### ===============================
+### ADDRESS TESTS
+### ===============================
+
+### Login as Customer (Bilham)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "bilham@example.com",
+  "password": "Bilham@2"
+}
+
+### Save customer token
+@authToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIwQzgxQjRCNi0wRkM5LUYwMTEtQjNDMy1CMDVBREFCNDUwMjIiLCJlbWFpbCI6ImJpbGhhbUBleGFtcGxlLmNvbSIsInJvbGUiOiJjdXN0b21lciIsImlhdCI6MTc2NDAyOTMzMSwiZXhwIjoxNzY0MDMwMjMxfQ.zW5c3pli9YT1GfQ7tvOcxNVs3bQJydAUyu9-S8sF8Tg
+
+### Login as Admin (Miles)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "miles@example.com",
+  "password": "Admin@123"
+}
+
+### Save admin token
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJCQ0ZBQTE5Ni0yQ0M5LUYwMTEtQjNDNC1CMDVBREFCNDUwMjIiLCJlbWFpbCI6Im1pbGVzQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzY0MDI5NDE5LCJleHAiOjE3NjQwMzAzMTl9.t7ahtI2q5UwCA9W98-2_teOQRTlt4WAsz9PsZUNwfj8
+
+### Save city IDs
+@karenCityId = 4DBF8E35-8FC9-F011-B3C7-A4C4940DC21B
+### TEST 1: Customer creates address ✅ (Should work)
+POST {{baseUrl}}/addresses
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "street": "Waiyaki Way",
+  "building": "ABC Plaza",
+  "apartmentNumber": "Suite 5B",
+  "postalCode": "00100",
+  "latitude": -1.286389,
+  "longitude": 36.817223,
+  "cityId": "4DBF8E35-8FC9-F011-B3C7-A4C4940DC21B"
+}
+
+### Save address ID from response
+@addressId = 89F51F84-93C9-F011-B3C7-A4C4940DC21B
+
+### TEST 2: Customer views their own addresses ✅ (Should work)
+GET {{baseUrl}}/addresses/my-addresses
+Authorization: Bearer {{authToken}}
+
+### TEST 3: Customer CANNOT view all addresses ❌ (Should get 403)
+GET {{baseUrl}}/addresses
+Authorization: Bearer {{authToken}}
+
+### TEST 4: Admin CAN view all addresses ✅ (Should work)
+GET {{baseUrl}}/addresses
+Authorization: Bearer {{adminToken}}
+
+### TEST 5: Customer views their own address ✅ (Should work)
+GET {{baseUrl}}/addresses/{{addressId}}
+Authorization: Bearer {{authToken}}
+
+### TEST 6: Customer updates their own address ✅ (Should work)
+PATCH {{baseUrl}}/addresses/89F51F84-93C9-F011-B3C7-A4C4940DC21B
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "street": "Waiyaki Way Updated",
+  "building": "ABC Plaza - Ground Floor"
+}
+
+### TEST 7: Customer deletes their own address ✅ (Should work)
+DELETE {{baseUrl}}/addresses/{{addressId}}
+Authorization: Bearer {{authToken}}
+
+### TEST 8: Admin creates address ✅ (Should work)
+POST {{baseUrl}}/addresses
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "street": "Kenyatta Avenue",
+  "building": "Times Tower",
+  "postalCode": "00200",
+  "cityId": "24F40754-8EC9-F011-B3C7-A4C4940DC21B"
+}
